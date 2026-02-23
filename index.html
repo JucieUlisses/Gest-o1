@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Sistema Escolar</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f4f6f9;
+    margin:0;
+}
+header{
+    background:#1e3a8a;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+.container{
+    padding:20px;
+}
+.card{
+    background:white;
+    padding:15px;
+    margin-bottom:20px;
+    border-radius:8px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+input, select{
+    padding:6px;
+    margin:4px;
+}
+button{
+    padding:6px 10px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:6px;
+    text-align:center;
+}
+th{
+    background:#e5e7eb;
+}
+.resultado{
+    background:#d1fae5;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>SISTEMA ESCOLAR</h2>
+</header>
+
+<div class="container">
+
+<!-- ANO -->
+<div class="card">
+<h3>Cadastrar Ano Letivo</h3>
+<input type="number" id="anoLetivo">
+<button onclick="salvarAno()">Salvar</button>
+<p id="anoExibido"></p>
+</div>
+
+<!-- ESCOLA -->
+<div class="card">
+<h3>Cadastrar Escola</h3>
+<input type="text" id="nomeEscola" placeholder="Nome da Escola">
+<button onclick="salvarEscola()">Salvar</button>
+<ul id="listaEscolas"></ul>
+</div>
+
+<!-- TURMA -->
+<div class="card">
+<h3>Cadastrar Turma</h3>
+<input type="text" id="nomeTurma" placeholder="Ex: 1º Ano A">
+<button onclick="salvarTurma()">Salvar</button>
+<ul id="listaTurmas"></ul>
+</div>
+
+<!-- COMPONENTE -->
+<div class="card">
+<h3>Cadastrar Componente</h3>
+<input type="text" id="nomeComp" placeholder="Ex: Matemática">
+<button onclick="salvarComp()">Salvar</button>
+<ul id="listaComp"></ul>
+</div>
+
+<!-- PROFESSOR -->
+<div class="card">
+<h3>Cadastrar Professor</h3>
+<input type="text" id="nomeProf" placeholder="Nome do Professor">
+<button onclick="salvarProf()">Salvar</button>
+<ul id="listaProf"></ul>
+</div>
+
+<!-- ALUNO -->
+<div class="card">
+<h3>Cadastrar Aluno</h3>
+<input type="text" id="nomeAluno" placeholder="Nome do Aluno">
+<button onclick="salvarAluno()">Salvar</button>
+<ul id="listaAlunos"></ul>
+</div>
+
+<!-- LANÇAR NOTAS -->
+<div class="card">
+<h3>Lançar Notas</h3>
+
+<select id="alunoSelect"></select>
+
+<br><br>
+
+<label>Nota 1:</label><input type="number" id="n1">
+<label>Nota 2:</label><input type="number" id="n2">
+<label>Nota 3:</label><input type="number" id="n3">
+<label>Nota 4:</label><input type="number" id="n4">
+<br>
+<label>Nota 5:</label><input type="number" id="n5">
+<label>Nota 6:</label><input type="number" id="n6">
+<label>Nota 7:</label><input type="number" id="n7">
+<label>Nota 8:</label><input type="number" id="n8">
+<br><br>
+
+<label>Recuperação 1º Sem:</label><input type="number" id="rec1">
+<label>Recuperação 2º Sem:</label><input type="number" id="rec2">
+<label>Prova Final:</label><input type="number" id="final">
+
+<br><br>
+<button onclick="calcular()">Calcular Média</button>
+
+<div id="resultadoNotas"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let escolas = JSON.parse(localStorage.getItem("escolas")) || [];
+let turmas = JSON.parse(localStorage.getItem("turmas")) || [];
+let componentes = JSON.parse(localStorage.getItem("componentes")) || [];
+let professores = JSON.parse(localStorage.getItem("professores")) || [];
+let alunos = JSON.parse(localStorage.getItem("alunos")) || [];
+
+function salvarAno(){
+    let ano = document.getElementById("anoLetivo").value;
+    localStorage.setItem("anoLetivo",ano);
+    document.getElementById("anoExibido").innerText = "Ano Atual: " + ano;
+}
+
+function salvarEscola(){
+    let nome = document.getElementById("nomeEscola").value;
+    escolas.push(nome);
+    localStorage.setItem("escolas",JSON.stringify(escolas));
+    listar("listaEscolas",escolas);
+}
+
+function salvarTurma(){
+    let nome = document.getElementById("nomeTurma").value;
+    turmas.push(nome);
+    localStorage.setItem("turmas",JSON.stringify(turmas));
+    listar("listaTurmas",turmas);
+}
+
+function salvarComp(){
+    let nome = document.getElementById("nomeComp").value;
+    componentes.push(nome);
+    localStorage.setItem("componentes",JSON.stringify(componentes));
+    listar("listaComp",componentes);
+}
+
+function salvarProf(){
+    let nome = document.getElementById("nomeProf").value;
+    professores.push(nome);
+    localStorage.setItem("professores",JSON.stringify(professores));
+    listar("listaProf",professores);
+}
+
+function salvarAluno(){
+    let nome = document.getElementById("nomeAluno").value;
+    alunos.push(nome);
+    localStorage.setItem("alunos",JSON.stringify(alunos));
+    listar("listaAlunos",alunos);
+    atualizarSelect();
+}
+
+function listar(id,array){
+    let ul = document.getElementById(id);
+    ul.innerHTML="";
+    array.forEach(e=>{
+        ul.innerHTML += "<li>"+e+"</li>";
+    });
+}
+
+function atualizarSelect(){
+    let select = document.getElementById("alunoSelect");
+    select.innerHTML="";
+    alunos.forEach(a=>{
+        select.innerHTML += `<option>${a}</option>`;
+    });
+}
+
+function calcular(){
+    let notas = [];
+    for(let i=1;i<=8;i++){
+        notas.push(parseFloat(document.getElementById("n"+i).value)||0);
+    }
+
+    let b1 = (notas[0]+notas[1])/2;
+    let b2 = (notas[2]+notas[3])/2;
+    let b3 = (notas[4]+notas[5])/2;
+    let b4 = (notas[6]+notas[7])/2;
+
+    let sem1 = (b1+b2)/2;
+    let sem2 = (b3+b4)/2;
+
+    let rec1 = parseFloat(document.getElementById("rec1").value)||0;
+    let rec2 = parseFloat(document.getElementById("rec2").value)||0;
+
+    if(rec1 > sem1) sem1 = rec1;
+    if(rec2 > sem2) sem2 = rec2;
+
+    let mediaFinal = (sem1+sem2)/2;
+
+    let provaFinal = parseFloat(document.getElementById("final").value)||0;
+    if(mediaFinal < 6){
+        mediaFinal = (mediaFinal + provaFinal)/2;
+    }
+
+    document.getElementById("resultadoNotas").innerHTML = `
+        <table>
+        <tr><th>B1</th><th>B2</th><th>B3</th><th>B4</th></tr>
+        <tr><td>${b1.toFixed(2)}</td><td>${b2.toFixed(2)}</td><td>${b3.toFixed(2)}</td><td>${b4.toFixed(2)}</td></tr>
+        <tr><th>1º Sem</th><th>2º Sem</th><th>Média Final</th></tr>
+        <tr class="resultado"><td>${sem1.toFixed(2)}</td><td>${sem2.toFixed(2)}</td><td>${mediaFinal.toFixed(2)}</td></tr>
+        </table>
+    `;
+}
+
+listar("listaEscolas",escolas);
+listar("listaTurmas",turmas);
+listar("listaComp",componentes);
+listar("listaProf",professores);
+listar("listaAlunos",alunos);
+atualizarSelect();
+
+</script>
+
+</body>
+</html>
